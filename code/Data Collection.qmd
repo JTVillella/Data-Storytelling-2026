@@ -286,6 +286,16 @@ title
 1. Get the release date for each film
 2. Clean the release date information and convert it to a date
 
+```{r}
+release_date <- films |>
+  html_elements("p") |>
+  html_text2()
+
+release_date <- gsub("Released: ", "", release_date)
+release_date <- as.Date(release_date, format = "%Y-%m-%d")
+
+release_date
+```
 
 ## Wikipedia GDP
 
@@ -305,10 +315,55 @@ gdp_table
 
 What needs to be done to clean this data?
 
+```{r}
+gdp <- read_html("https://en.wikipedia.org/wiki/List_of_countries_by_GDP_sector_composition") |>
+  html_elements("table")
+
+gdp <- gdp[[1]] |> html_table()
+
+# Add % to headers (optional but matches your request)
+names(gdp)[-1] <- paste0(names(gdp)[-1], " (%)")
+
+# Clean only columns that contain % values
+gdp[-1] <- lapply(gdp[-1], function(x) {
+  if (any(grepl("%", x))) {
+    as.numeric(gsub("%", "", x))
+  } else {
+    x
+  }
+})
+
+gdp
+```
+
+
 ### Exercise 2
 
 1. Get first 20 links from George Washington's Wikipedia page: https://en.wikipedia.org/wiki/George_Washington
 2. Use selector to get the table of George Washington's bibliographic data
 3. Filter the table to identify his birth date
+```{r}
+
+gw <- read_html("https://en.wikipedia.org/wiki/George_Washington")
+
+# 1. Get first 20 links
+links <- gw |>
+  html_elements("a") |>
+  html_attr("href")
+
+head(links, 20)
+
+# 2. Get the bibliographic / infobox table
+bio_table <- gw |>
+  html_element(".infobox") |>
+  html_table()
+
+bio_table
+
+# 3. Filter the table to get the birth date
+birth_date <- bio_table[bio_table[[1]] == "Born", ]
+
+birth_date
+```
 
 
